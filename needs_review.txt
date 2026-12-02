@@ -10,3 +10,4 @@ John of John | Douglas   Stuart | title matched but no author match (expected: D
 Land | Maggie O'Farrell | title matched but no author match (expected: Maggie O'Farrell)
 All the Names | Saramago, José | download failed (all attempts)
 Skeleton Crew | King, Stephen* | download failed (all attempts)
+The School of Night | Knausgård, Karl Ove | title matched but no author match (expected: Knausgård, Karl Ove)
