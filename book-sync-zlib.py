@@ -23,6 +23,8 @@ import os
 import re
 import sys
 import io
+import unicodedata
+from difflib import SequenceMatcher
 from pathlib import Path
 
 # Load .env if present (local development)
@@ -348,20 +350,31 @@ def title_matches(search_title, result_title):
     return False
 
 
+def strip_diacritics(text):
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
 def extract_last_name(author):
     """Extract last name, handling both 'First Last' and 'Last, First' formats."""
     author = author.strip()
     if "," in author:
-        return normalize(author.split(",")[0])
+        return normalize(strip_diacritics(author.split(",")[0]))
     parts = author.strip().split()
-    return normalize(parts[-1]) if parts else ""
+    return normalize(strip_diacritics(parts[-1])) if parts else ""
 
 
 def author_matches(search_author, result_author):
-    """Return True if last names match."""
+    """Return True if last names match exactly or are close transliterations."""
     if not search_author or not result_author:
         return False
-    return bool(extract_last_name(search_author) == extract_last_name(result_author))
+    s = extract_last_name(search_author)
+    r = extract_last_name(result_author)
+    if s == r:
+        return True
+    # Allow near-matches for alternate transliterations (e.g. Knausgård / Knausgaard)
+    if len(s) >= 4 and len(r) >= 4:
+        return SequenceMatcher(None, s, r).ratio() >= 0.85
+    return False
 
 
 def download_epub(title, author, out_dir, base):
